@@ -1,0 +1,39 @@
+name: Analyze Lettuce Growth
+
+on:
+  schedule:
+    # 일본 시간(JST) 08:05, 12:05, 16:05, 20:05 (UTC 기준 23:05, 03:05, 07:05, 11:05)
+    - cron: '5 23,3,7,11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install opencv-python-headless numpy pandas
+
+      - name: Run analyze_growth.py
+        run: |
+          python analyze_growth.py
+
+      - name: Commit and push growth_metrics.csv
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git pull --rebase origin main
+          git add growth_metrics.csv
+          git diff --staged --quiet || git commit -m "Auto-update growth_metrics.csv"
+          git push
