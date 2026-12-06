@@ -33,7 +33,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git pull --rebase origin main
           git add growth_metrics.csv
           git diff --staged --quiet || git commit -m "Auto-update growth_metrics.csv"
+          git pull --rebase origin main
           git push
