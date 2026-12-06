@@ -73,14 +73,23 @@ for img_path in image_files:
     row["total_cm2"] = round(total_px * PIXEL_AREA_TO_CM2, 3)
     records.append(row)
 
-    # 최근 8장(이틀치 데이터: 하루 4회 × 2일)을 debug_masks 폴더에 저장하여 인식 상태 검증
+    # 최근 8장(이틀치 데이터)을 debug_masks 폴더에 저장하여 인식 상태 검증
     if img_path in image_files[-8:]:
         cv2.imwrite(os.path.join("debug_masks", f"debug_{filename}"), debug_vis)
 
 df = pd.DataFrame(records)
-for name in ["top_left", "top_right", "bottom_center", "total"]:
-    df[f"{name}_growth_pct"] = (df[f"{name}_px"].pct_change() * 100).round(2)
+
+# 3개 컵 면적의 평균(mean_cm2) 및 표준편차(std_cm2) 계산
+cup_cols = ["top_left_cm2", "top_right_cm2", "bottom_center_cm2"]
+df["mean_cm2"] = df[cup_cols].mean(axis=1).round(3)
+df["std_cm2"] = df[cup_cols].std(axis=1).round(3)
+
+# 각 컵, 합계, 평균, 표준편차의 직전 촬영 대비 변화율(%) 계산
+target_cols = ["top_left_cm2", "top_right_cm2", "bottom_center_cm2", "total_cm2", "mean_cm2", "std_cm2"]
+for col in target_cols:
+    base_name = col.replace("_cm2", "")
+    df[f"{base_name}_growth_pct"] = (df[col].pct_change() * 100).round(2)
 
 df.to_csv("growth_metrics.csv", index=False, encoding="utf-8-sig")
-print("✅ 분석 완료! growth_metrics.csv 및 최근 8장(이틀치) debug_masks/ 저장됨.")
-print(df[["timestamp", "top_left_cm2", "top_right_cm2", "bottom_center_cm2", "total_cm2"]].tail(8))
+print("✅ 분석 완료! 평균(mean_cm2), 표준편차(std_cm2) 및 변화율까지 저장됨.")
+print(df[["timestamp", "mean_cm2", "std_cm2", "mean_growth_pct", "std_growth_pct"]].tail(5))
