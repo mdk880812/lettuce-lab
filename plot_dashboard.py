@@ -50,7 +50,7 @@ ax1.set_ylabel("Area (cm2)")
 ax1.legend(loc="upper left", ncol=3, fontsize=9)
 ax1.grid(True, alpha=0.3)
 
-# [2단] 실내 vs 후나바시시 외기 온도 (°C) & 실내 습도 (%)
+# [2단] 실내 vs 후나바시시 외기 온도 (°C) & 습도 (%)
 ax2 = axes[1]
 ax2_twin = ax2.twinx()
 p1 = ax2.plot(farm_df["dt"], farm_df["temperature_c"], color="tab:red", linewidth=1.8, label="Indoor Temp (C)")
@@ -63,8 +63,15 @@ if "outdoor_temp_c" in farm_df.columns and farm_df["outdoor_temp_c"].notna().any
     )
     lines += list(p_out)
 
-p2 = ax2_twin.plot(farm_df["dt"], farm_df["humidity_pct"], color="tab:blue", alpha=0.55, label="Indoor Humidity (%)")
+p2 = ax2_twin.plot(farm_df["dt"], farm_df["humidity_pct"], color="tab:blue", alpha=0.65, label="Indoor Humidity (%)")
 lines += list(p2)
+
+if "outdoor_humidity_pct" in farm_df.columns and farm_df["outdoor_humidity_pct"].notna().any():
+    p_out_hum = ax2_twin.plot(
+        farm_df["dt"], farm_df["outdoor_humidity_pct"],
+        color="deepskyblue", linestyle=":", alpha=0.75, label="Funabashi Outdoor Humidity (%)"
+    )
+    lines += list(p_out_hum)
 
 ax2.axhspan(18, 24, color="green", alpha=0.1, label="Optimal Indoor Temp (18-24C)")
 ax2.set_title("2. Indoor vs Funabashi Outdoor Temperature & Humidity", fontsize=13, fontweight="bold")
