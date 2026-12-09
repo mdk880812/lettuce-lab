@@ -14,7 +14,7 @@ SECRET = os.environ["SWITCHBOT_SECRET"].strip()
 
 # 브라우저가 URL을 임의로 수정하지 못하도록 문자열 결합으로 생성
 BASE_URL = "https://" + "api." + "switch-bot.com" + "/v1.1"
-WEATHER_URL = "https://" + "https://open-meteo.com" + "/v1/forecast"
+WEATHER_URL = "https://" + "api." + "open-meteo" + ".com/v1/forecast"
 
 # 치바현 후나바시시 좌표 (일본 기상청 JMA 모델 연동)
 FUNABASHI_LAT = 35.6947
