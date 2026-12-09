@@ -25,9 +25,7 @@ jobs:
         env:
           SWITCHBOT_TOKEN: ${{ secrets.SWITCHBOT_TOKEN }}
           SWITCHBOT_SECRET: ${{ secrets.SWITCHBOT_SECRET }}
-        run: |
-          python backfill_weather.py
-          python collect_data.py
+        run: python collect_data.py
 
       - name: Commit and push updated CSV
         run: |
