@@ -27,10 +27,7 @@ EXPECTED_HEADER = [
     "apparent_va",
     "reactive_var",
     "power_factor",
-    "switch_event",
-    "continuous_on_hours",
 ]
-
 
 def get_headers():
     nonce = str(uuid.uuid4())
@@ -48,44 +45,25 @@ def get_headers():
         "nonce": nonce,
     }
 
-
-def migrate_csv_if_needed(file_path):
-    """기존 6컬럼 farm_data.csv를 손실 없이 13컬럼 헤더로 자동 확장하고 직전 상태를 반환"""
+def normalize_csv_schema(file_path):
+    """기존 farm_data.csv의 컬럼 수를 11컬럼 표준 스키마로 깔끔하게 정렬"""
     if not os.path.isfile(file_path):
-        return None, 0.0
+        return
 
     with open(file_path, mode="r", newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
 
-    if not rows:
-        return None, 0.0
+    if not rows or rows[0] == EXPECTED_HEADER:
+        return
 
-    header = rows[0]
-    data_rows = rows[1:]
+    normalized_rows = [EXPECTED_HEADER]
+    for r in rows[1:]:
+        padded = r + [""] * max(0, len(EXPECTED_HEADER) - len(r))
+        normalized_rows.append(padded[:len(EXPECTED_HEADER)])
 
-    # 기존 6컬럼 포맷인 경우 헤더와 과거 행의 빈 컬럼 자동 확장
-    if len(header) < len(EXPECTED_HEADER):
-        migrated_rows = [EXPECTED_HEADER]
-        for r in data_rows:
-            padded = r + [""] * (len(EXPECTED_HEADER) - len(r))
-            migrated_rows.append(padded)
-        with open(file_path, mode="w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerows(migrated_rows)
-        data_rows = migrated_rows[1:]
-
-    if not data_rows:
-        return None, 0.0
-
-    last_row = data_rows[-1]
-    prev_state = last_row[4].strip().lower() if len(last_row) > 4 else None
-    try:
-        prev_on_hours = float(last_row[12]) if len(last_row) > 12 and last_row[12] != "" else 0.0
-    except ValueError:
-        prev_on_hours = 0.0
-
-    return prev_state, prev_on_hours
-
+    with open(file_path, mode="w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerows(normalized_rows)
 
 def main():
     headers = get_headers()
@@ -132,19 +110,7 @@ def main():
             reactive_var = 0.0
 
     file_path = "farm_data.csv"
-    prev_state, prev_on_hours = migrate_csv_if_needed(file_path)
-
-    # 스위칭 이력 및 연속 가동 시간 계산 (예지보전용)
-    curr_state_norm = str(plug_state).strip().lower() if plug_state is not None else None
-    if prev_state is not None and curr_state_norm is not None and prev_state != curr_state_norm:
-        switch_event = 1
-    else:
-        switch_event = 0
-
-    if curr_state_norm == "on":
-        continuous_on_hours = round(prev_on_hours + 1.0, 1)
-    else:
-        continuous_on_hours = 0.0
+    normalize_csv_schema(file_path)
 
     jst = timezone(timedelta(hours=9))
     now_str = datetime.now(jst).strftime("%Y-%m-%d %H:%M:%S")
@@ -166,16 +132,12 @@ def main():
             apparent_va,
             reactive_var,
             power_factor,
-            switch_event,
-            continuous_on_hours,
         ])
 
     print(
         f"[{now_str}] 저장 완료 -> 온도:{temp}°C, 습도:{humidity}%, CO2:{co2}ppm | "
-        f"전력:{power_w}W, 전압:{voltage_v}V, 전류:{current_a}A, 역률:{power_factor}, "
-        f"스위칭:{switch_event}, 연속가동:{continuous_on_hours}h"
+        f"전력:{power_w}W, 전압:{voltage_v}V, 전류:{current_a}A, 역률:{power_factor}"
     )
-
 
 if __name__ == "__main__":
     main()
