@@ -14,6 +14,11 @@ SECRET = os.environ["SWITCHBOT_SECRET"].strip()
 
 # 브라우저가 URL을 임의로 수정하지 못하도록 문자열 결합으로 생성
 BASE_URL = "https://" + "api." + "switch-bot.com" + "/v1.1"
+WEATHER_URL = "https://" + "https://open-meteo.com" + "/v1/forecast"
+
+# 치바현 후나바시시 좌표 (일본 기상청 JMA 모델 연동)
+FUNABASHI_LAT = 35.6947
+FUNABASHI_LON = 139.9826
 
 EXPECTED_HEADER = [
     "timestamp_jst",
@@ -27,6 +32,8 @@ EXPECTED_HEADER = [
     "apparent_va",
     "reactive_var",
     "power_factor",
+    "outdoor_temp_c",
+    "outdoor_humidity_pct",
 ]
 
 def get_headers():
@@ -45,8 +52,26 @@ def get_headers():
         "nonce": nonce,
     }
 
+def get_outdoor_weather():
+    """일본 기상청(JMA) 모델 기반 Open-Meteo API로 후나바시시 외기 온습도 조회"""
+    params = {
+        "latitude": FUNABASHI_LAT,
+        "longitude": FUNABASHI_LON,
+        "current": "temperature_2m,relative_humidity_2m",
+        "models": "jma_seamless",
+        "timezone": "Asia/Tokyo",
+    }
+    try:
+        resp = requests.get(WEATHER_URL, params=params, timeout=10)
+        resp.raise_for_status()
+        cur = resp.json().get("current", {})
+        return cur.get("temperature_2m"), cur.get("relative_humidity_2m")
+    except Exception as e:
+        print(f"외기 기상 API 조회 실패 (무시하고 계속 진행): {e}")
+        return None, None
+
 def normalize_csv_schema(file_path):
-    """기존 farm_data.csv의 컬럼 수를 11컬럼 표준 스키마로 깔끔하게 정렬"""
+    """기존 farm_data.csv의 컬럼 수를 13컬럼 표준 스키마로 깔끔하게 정렬"""
     if not os.path.isfile(file_path):
         return
 
@@ -64,7 +89,7 @@ def normalize_csv_schema(file_path):
     with open(file_path, mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerows(normalized_rows)
-
+        
 def main():
     headers = get_headers()
     res = requests.get(f"{BASE_URL}/devices", headers=headers).json()
@@ -109,6 +134,9 @@ def main():
             power_factor = 0.0
             reactive_var = 0.0
 
+    # 후나바시시 외기 온습도 조회
+    outdoor_temp, outdoor_humidity = get_outdoor_weather()
+
     file_path = "farm_data.csv"
     normalize_csv_schema(file_path)
 
@@ -132,11 +160,13 @@ def main():
             apparent_va,
             reactive_var,
             power_factor,
+            outdoor_temp,
+            outdoor_humidity,
         ])
 
     print(
-        f"[{now_str}] 저장 완료 -> 온도:{temp}°C, 습도:{humidity}%, CO2:{co2}ppm | "
-        f"전력:{power_w}W, 전압:{voltage_v}V, 전류:{current_a}A, 역률:{power_factor}"
+        f"[{now_str}] 저장 완료 -> 실내:{temp}°C/{humidity}%, 외기(후나바시):{outdoor_temp}°C/{outdoor_humidity}%, "
+        f"CO2:{co2}ppm | 전력:{power_w}W, 전압:{voltage_v}V, 전류:{current_a}A, 역률:{power_factor}"
     )
 
 if __name__ == "__main__":
