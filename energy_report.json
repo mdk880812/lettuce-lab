@@ -1,0 +1,101 @@
+{
+  "generated_at_jst": "2026-12-09 23:55:40",
+  "detection_methodology": "Hybrid (Japanese Electricity Business Act Rule-based + 3-Sigma SPC)",
+  "predictive_maintenance": {
+    "status": "WARNING",
+    "total_on_hours": 243,
+    "led_remaining_life_pct": 99.19,
+    "relay_switching_cycles": 32,
+    "max_continuous_on_hours": 16,
+    "spc_3sigma_baselines": {
+      "power_w": {
+        "mean": 22.179,
+        "std": 1.4974
+      },
+      "current_a": {
+        "mean": null,
+        "std": null
+      },
+      "power_factor": {
+        "mean": null,
+        "std": null
+      },
+      "voltage_v": {
+        "mean": null,
+        "std": null
+      }
+    },
+    "legal_voltage_violations": 0,
+    "anomaly_count": 16,
+    "recent_anomalies": [
+      {
+        "ts": "2026-12-02 13:01:14",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 14:01:18",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 15:01:21",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 16:01:18",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 17:01:18",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 18:01:20",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 19:01:19",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 20:01:28",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 21:01:19",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      },
+      {
+        "ts": "2026-12-02 22:01:23",
+        "method": "3-Sigma",
+        "metric": "power_w",
+        "val": 17.5
+      }
+    ]
+  },
+  "energy_efficiency": {
+    "total_energy_wh": 5389.4,
+    "total_energy_kwh": 5.3894,
+    "total_cost_jpy": 196.17,
+    "cost_per_plant_jpy": 65.39,
+    "latest_total_leaf_cm2": null,
+    "cumulative_eue_wh_per_cm2": null
+  }
+}
