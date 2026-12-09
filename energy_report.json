@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-09 23:55:40",
+  "generated_at_jst": "2026-12-10 00:12:14",
   "detection_methodology": "Hybrid (Japanese Electricity Business Act Rule-based + 3-Sigma SPC)",
   "predictive_maintenance": {
     "status": "WARNING",
@@ -21,8 +21,8 @@
         "std": null
       },
       "voltage_v": {
-        "mean": null,
-        "std": null
+        "mean": 103.4,
+        "std": 0.0
       }
     },
     "legal_voltage_violations": 0,
@@ -95,7 +95,7 @@
     "total_energy_kwh": 5.3894,
     "total_cost_jpy": 196.17,
     "cost_per_plant_jpy": 65.39,
-    "latest_total_leaf_cm2": null,
-    "cumulative_eue_wh_per_cm2": null
+    "latest_total_leaf_cm2": 209.503,
+    "cumulative_eue_wh_per_cm2": 25.725
   }
 }
