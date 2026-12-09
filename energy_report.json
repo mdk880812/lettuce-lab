@@ -1,16 +1,19 @@
 {
-  "generated_at_jst": "2026-12-10 00:12:14",
-  "detection_methodology": "Hybrid (Japanese Electricity Business Act Rule-based + 3-Sigma SPC)",
+  "generated_at_jst": "2026-12-10 00:22:43",
+  "detection_methodology": "2-Stage Calibrated 3-Sigma SPC + Japanese Electricity Business Act Rule-based",
   "predictive_maintenance": {
-    "status": "WARNING",
+    "status": "NORMAL",
+    "status_window_days": 3,
+    "recent_window_anomaly_count": 0,
+    "recent_window_anomalies": [],
     "total_on_hours": 243,
     "led_remaining_life_pct": 99.19,
     "relay_switching_cycles": 32,
     "max_continuous_on_hours": 16,
-    "spc_3sigma_baselines": {
+    "calibrated_3sigma_baselines": {
       "power_w": {
-        "mean": 22.179,
-        "std": 1.4974
+        "mean": 22.508,
+        "std": 0.8614
       },
       "current_a": {
         "mean": null,
@@ -26,65 +29,65 @@
       }
     },
     "legal_voltage_violations": 0,
-    "anomaly_count": 16,
-    "recent_anomalies": [
+    "historical_anomaly_count": 16,
+    "historical_recent_anomalies": [
       {
         "ts": "2026-12-02 13:01:14",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 14:01:18",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 15:01:21",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 16:01:18",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 17:01:18",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 18:01:20",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 19:01:19",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 20:01:28",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 21:01:19",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       },
       {
         "ts": "2026-12-02 22:01:23",
-        "method": "3-Sigma",
+        "method": "Calibrated-3Sigma",
         "metric": "power_w",
         "val": 17.5
       }
