@@ -85,8 +85,9 @@ def main():
 
     growth_by_date = {}
     if os.path.isfile(GROWTH_METRICS_FILE):
-        with open(GROWTH_METRICS_FILE, "r", encoding="utf-8", newline="") as f:
-            for r in csv.DictReader(f):
+        with open(GROWTH_METRICS_FILE, "r", encoding="utf-8-sig", newline="") as f:
+            for raw_r in csv.DictReader(f):
+                r = {(k or "").strip(): v for k, v in raw_r.items()}
                 ts = (r.get("timestamp") or "").strip()
                 t_cm2 = to_float(r.get("total_cm2"))
                 if not ts or t_cm2 is None:
