@@ -30,6 +30,6 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add daily_energy_metrics.csv energy_report.json growth_dashboard.png
+          git add -f daily_energy_metrics.csv energy_report.json growth_dashboard.png
           git diff --staged --quiet || git commit -m "Auto-update daily energy & predictive maintenance report"
           git push
