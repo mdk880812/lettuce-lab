@@ -14,7 +14,7 @@ RATE_JPY_KWH = 36.4
 V_MIN_SPEC = 95.0
 V_MAX_SPEC = 107.0
 LED_RATED_HOURS = 30000
-
+STATUS_WINDOW_DAYS = 3
 
 def to_float(val):
     if val is None:
@@ -28,7 +28,6 @@ def to_float(val):
     except ValueError:
         return None
 
-
 def mean_std(vals):
     n = len(vals)
     if n == 0:
@@ -39,6 +38,17 @@ def mean_std(vals):
     var = sum((x - mu) ** 2 for x in vals) / (n - 1)
     return mu, math.sqrt(var)
 
+def clean_3sigma_baseline(vals):
+    """1차 3-Sigma로 이상치를 제외한 순수 정상 데이터만으로 2차 기준선(평균, 표준편차) 산출"""
+    mu1, sd1 = mean_std(vals)
+    if mu1 is None:
+        return None, None
+    if sd1 == 0 or len(vals) < 10:
+        return mu1, sd1
+    inliers = [x for x in vals if abs(x - mu1) <= 3.0 * sd1]
+    if len(inliers) < 5:
+        return mu1, sd1
+    return mean_std(inliers)
 
 def calc_vpd(t, rh):
     if t is None or rh is None:
@@ -46,19 +56,18 @@ def calc_vpd(t, rh):
     svp = 0.61078 * math.exp((17.27 * t) / (t + 237.3))
     return round(max(0.0, svp * (1.0 - rh / 100.0)), 3)
 
-
 def avg_valid(arr):
     valid = [x for x in arr if x is not None]
     return round(sum(valid) / len(valid), 3) if valid else ""
-
 
 def main():
     if not os.path.isfile(FARM_DATA_FILE):
         raise FileNotFoundError(f"{FARM_DATA_FILE} 없음")
 
     farm_rows = []
-    with open(FARM_DATA_FILE, "r", encoding="utf-8", newline="") as f:
-        for r in csv.DictReader(f):
+    with open(FARM_DATA_FILE, "r", encoding="utf-8-sig", newline="") as f:
+        for raw_r in csv.DictReader(f):
+            r = {(k or "").strip(): v for k, v in raw_r.items()}
             ts = (r.get("timestamp_jst") or "").strip()
             if not ts:
                 continue
@@ -100,12 +109,17 @@ def main():
                         "mean_cm2": to_float(r.get("mean_cm2")),
                     }
 
+    # 2단계 반복 3-Sigma 클리핑으로 순수 정상 구간 기준선 학습
     on_rows = [r for r in farm_rows if r["state"] == "on" and r["pw"] > 0]
-    pw_mu, pw_sd = mean_std([r["pw"] for r in on_rows])
-    cur_mu, cur_sd = mean_std([r["a"] for r in on_rows if r["a"] is not None])
-    pf_mu, pf_sd = mean_std([r["pf"] for r in on_rows if r["pf"] is not None and r["pf"] > 0])
-    v_all = [r["v"] for r in farm_rows if r["v"] is not None]
-    v_mu, v_sd = mean_std(v_all)
+    pw_vals = [r["pw"] for r in on_rows]
+    cur_vals = [r["a"] for r in on_rows if r["a"] is not None]
+    pf_vals = [r["pf"] for r in on_rows if r["pf"] is not None and r["pf"] > 0]
+    v_vals = [r["v"] for r in farm_rows if r["v"] is not None]
+
+    pw_mu, pw_sd = clean_3sigma_baseline(pw_vals)
+    cur_mu, cur_sd = clean_3sigma_baseline(cur_vals)
+    pf_mu, pf_sd = clean_3sigma_baseline(pf_vals)
+    v_mu, v_sd = clean_3sigma_baseline(v_vals)
 
     total_wh = 0.0
     on_hours = 0
@@ -132,29 +146,33 @@ def main():
             cur_cont_on += 1
             max_cont_on = max(max_cont_on, cur_cont_on)
 
-            if pw_mu is not None and pw_sd > 0 and len(on_rows) >= 10:
-                if abs(pw - pw_mu) > 3 * pw_sd:
-                    anomalies.append({"ts": r["ts"], "method": "3-Sigma", "metric": "power_w", "val": pw})
-            if cur_mu is not None and cur_sd > 0 and a is not None and len([x for x in on_rows if x["a"] is not None]) >= 10:
-                if abs(a - cur_mu) > 3 * cur_sd:
-                    anomalies.append({"ts": r["ts"], "method": "3-Sigma", "metric": "current_a", "val": a})
-            if pf_mu is not None and pf_sd > 0 and pf is not None and pf > 0 and len([x for x in on_rows if x["pf"] is not None]) >= 10:
-                if pf < pf_mu - 3 * pf_sd:
-                    anomalies.append({"ts": r["ts"], "method": "3-Sigma", "metric": "power_factor", "val": pf})
+            if pw_mu is not None and pw_sd is not None and len(pw_vals) >= 10:
+                tol_pw = max(3.0 * pw_sd, 0.5)
+                if abs(pw - pw_mu) > tol_pw:
+                    anomalies.append({"dt": r["dt"], "ts": r["ts"], "method": "Calibrated-3Sigma", "metric": "power_w", "val": pw})
+            if cur_mu is not None and cur_sd is not None and a is not None and len(cur_vals) >= 10:
+                tol_cur = max(3.0 * cur_sd, 0.01)
+                if abs(a - cur_mu) > tol_cur:
+                    anomalies.append({"dt": r["dt"], "ts": r["ts"], "method": "Calibrated-3Sigma", "metric": "current_a", "val": a})
+            if pf_mu is not None and pf_sd is not None and pf is not None and pf > 0 and len(pf_vals) >= 10:
+                tol_pf = max(3.0 * pf_sd, 0.02)
+                if pf < pf_mu - tol_pf:
+                    anomalies.append({"dt": r["dt"], "ts": r["ts"], "method": "Calibrated-3Sigma", "metric": "power_factor", "val": pf})
         else:
             cur_cont_on = 0
             if pw > 1.0:
-                anomalies.append({"ts": r["ts"], "method": "Rule", "metric": "standby_power_w", "val": pw})
+                anomalies.append({"dt": r["dt"], "ts": r["ts"], "method": "Rule", "metric": "standby_power_w", "val": pw})
 
         if v is not None and (v < V_MIN_SPEC or v > V_MAX_SPEC):
             v_spec_violations += 1
-            anomalies.append({"ts": r["ts"], "method": "Rule(Law)", "metric": "voltage_v", "val": v})
+            anomalies.append({"dt": r["dt"], "ts": r["ts"], "method": "Rule(Law)", "metric": "voltage_v", "val": v})
     headers = [
         "date", "on_hours", "energy_wh", "energy_kwh", "cost_jpy",
         "avg_temp_c", "avg_humidity_pct", "avg_co2_ppm", "avg_vpd_kpa",
         "avg_voltage_v", "avg_current_a", "avg_power_factor",
         "total_leaf_cm2", "mean_leaf_cm2", "daily_growth_cm2",
-        "eue_wh_per_cm2", "growth_cm2_per_kwh"]
+        "eue_wh_per_cm2", "growth_cm2_per_kwh",
+    ]
     prev_cm2 = None
     with open(DAILY_OUTPUT_CSV, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=headers)
@@ -202,6 +220,18 @@ def main():
                 "growth_cm2_per_kwh": g_kwh,
             })
 
+    # 최근 3일(72시간) 롤링 윈도우 기준 실시간 설비 상태(NORMAL / WARNING) 판정
+    latest_dt = farm_rows[-1]["dt"] if farm_rows else datetime.now()
+    window_start = latest_dt - timedelta(days=STATUS_WINDOW_DAYS)
+    recent_3d_anomalies = [
+        {k: v for k, v in a.items() if k != "dt"}
+        for a in anomalies if a["dt"] >= window_start
+    ]
+    historical_recent_10 = [
+        {k: v for k, v in a.items() if k != "dt"}
+        for a in anomalies[-10:]
+    ]
+
     total_kwh = round(total_wh / 1000.0, 4)
     total_cost = round(total_kwh * RATE_JPY_KWH, 2)
     eue_cum = round(total_wh / prev_cm2, 3) if (prev_cm2 and prev_cm2 > 0) else None
@@ -209,22 +239,25 @@ def main():
 
     report = {
         "generated_at_jst": jst_now,
-        "detection_methodology": "Hybrid (Japanese Electricity Business Act Rule-based + 3-Sigma SPC)",
+        "detection_methodology": "2-Stage Calibrated 3-Sigma SPC + Japanese Electricity Business Act Rule-based",
         "predictive_maintenance": {
-            "status": "WARNING" if (v_spec_violations > 0 or anomalies) else "NORMAL",
+            "status": "WARNING" if recent_3d_anomalies else "NORMAL",
+            "status_window_days": STATUS_WINDOW_DAYS,
+            "recent_window_anomaly_count": len(recent_3d_anomalies),
+            "recent_window_anomalies": recent_3d_anomalies,
             "total_on_hours": on_hours,
             "led_remaining_life_pct": round(max(0.0, (1 - on_hours / LED_RATED_HOURS) * 100), 3),
             "relay_switching_cycles": switches,
             "max_continuous_on_hours": max_cont_on,
-            "spc_3sigma_baselines": {
-                "power_w": {"mean": round(pw_mu, 3) if pw_mu else None, "std": round(pw_sd, 4) if pw_sd is not None else None},
-                "current_a": {"mean": round(cur_mu, 4) if cur_mu else None, "std": round(cur_sd, 5) if cur_sd is not None else None},
-                "power_factor": {"mean": round(pf_mu, 4) if pf_mu else None, "std": round(pf_sd, 5) if pf_sd is not None else None},
-                "voltage_v": {"mean": round(v_mu, 2) if v_mu else None, "std": round(v_sd, 3) if v_sd is not None else None},
+            "calibrated_3sigma_baselines": {
+                "power_w": {"mean": round(pw_mu, 3) if pw_mu is not None else None, "std": round(pw_sd, 4) if pw_sd is not None else None},
+                "current_a": {"mean": round(cur_mu, 4) if cur_mu is not None else None, "std": round(cur_sd, 5) if cur_sd is not None else None},
+                "power_factor": {"mean": round(pf_mu, 4) if pf_mu is not None else None, "std": round(pf_sd, 5) if pf_sd is not None else None},
+                "voltage_v": {"mean": round(v_mu, 2) if v_mu is not None else None, "std": round(v_sd, 3) if v_sd is not None else None},
             },
             "legal_voltage_violations": v_spec_violations,
-            "anomaly_count": len(anomalies),
-            "recent_anomalies": anomalies[-10:],
+            "historical_anomaly_count": len(anomalies),
+            "historical_recent_anomalies": historical_recent_10,
         },
         "energy_efficiency": {
             "total_energy_wh": round(total_wh, 2),
@@ -241,7 +274,5 @@ def main():
 
     print("완료:", json.dumps(report["energy_efficiency"], ensure_ascii=False))
 
-
 if __name__ == "__main__":
     main()
-
