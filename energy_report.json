@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-10 00:22:43",
+  "generated_at_jst": "2026-12-10 01:21:07",
   "detection_methodology": "2-Stage Calibrated 3-Sigma SPC + Japanese Electricity Business Act Rule-based",
   "predictive_maintenance": {
     "status": "NORMAL",
