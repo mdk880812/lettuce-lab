@@ -1,0 +1,30 @@
+name: Daily Energy & Predictive Maintenance Analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run energy and predictive maintenance analysis
+        run: python analyze_energy.py
+
+      - name: Commit and push analysis outputs
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add daily_energy_metrics.csv energy_report.json
+          git diff --staged --quiet || git commit -m "Auto-update daily energy & predictive maintenance report"
+          git push
