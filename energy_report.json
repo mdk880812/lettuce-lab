@@ -1,31 +1,31 @@
 {
-  "generated_at_jst": "2026-12-12 23:31:18",
+  "generated_at_jst": "2026-12-13 23:31:14",
   "detection_methodology": "2-Stage Calibrated 3-Sigma SPC + Japanese Electricity Business Act Rule-based",
   "predictive_maintenance": {
     "status": "NORMAL",
     "status_window_days": 3,
     "recent_window_anomaly_count": 0,
     "recent_window_anomalies": [],
-    "total_on_hours": 291,
-    "led_remaining_life_pct": 99.03,
-    "relay_switching_cycles": 38,
+    "total_on_hours": 307,
+    "led_remaining_life_pct": 98.977,
+    "relay_switching_cycles": 40,
     "max_continuous_on_hours": 16,
     "calibrated_3sigma_baselines": {
       "power_w": {
-        "mean": 22.484,
-        "std": 0.8108
+        "mean": 22.501,
+        "std": 0.7914
       },
       "current_a": {
-        "mean": 0.3253,
-        "std": 0.00191
+        "mean": 0.3255,
+        "std": 0.00167
       },
       "power_factor": {
-        "mean": 0.6671,
-        "std": 0.01532
+        "mean": 0.6714,
+        "std": 0.01522
       },
       "voltage_v": {
-        "mean": 103.24,
-        "std": 0.599
+        "mean": 102.97,
+        "std": 0.694
       }
     },
     "legal_voltage_violations": 0,
@@ -94,11 +94,11 @@
     ]
   },
   "energy_efficiency": {
-    "total_energy_wh": 6463.0,
-    "total_energy_kwh": 6.463,
-    "total_cost_jpy": 235.25,
-    "cost_per_plant_jpy": 78.42,
-    "latest_total_leaf_cm2": 295.289,
-    "cumulative_eue_wh_per_cm2": 21.887
+    "total_energy_wh": 6827.8,
+    "total_energy_kwh": 6.8278,
+    "total_cost_jpy": 248.53,
+    "cost_per_plant_jpy": 82.84,
+    "latest_total_leaf_cm2": 284.079,
+    "cumulative_eue_wh_per_cm2": 24.035
   }
 }
