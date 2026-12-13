@@ -53,22 +53,45 @@ def get_headers():
     }
 
 def get_outdoor_weather():
-    """일본 기상청(JMA) 모델 기반 Open-Meteo API로 후나바시시 외기 온습도 조회"""
+    """후나바시시 외기 온습도 조회 (3회 재시도 + hourly 폴백 포함)"""
     params = {
         "latitude": FUNABASHI_LAT,
         "longitude": FUNABASHI_LON,
         "current": "temperature_2m,relative_humidity_2m",
+        "hourly": "temperature_2m,relative_humidity_2m",
+        "forecast_days": 1,
         "models": "jma_seamless",
         "timezone": "Asia/Tokyo",
     }
-    try:
-        resp = requests.get(WEATHER_URL, params=params, timeout=10)
-        resp.raise_for_status()
-        cur = resp.json().get("current", {})
-        return cur.get("temperature_2m"), cur.get("relative_humidity_2m")
-    except Exception as e:
-        print(f"외기 기상 API 조회 실패 (무시하고 계속 진행): {e}")
-        return None, None
+    for attempt in range(3):
+        try:
+            resp = requests.get(WEATHER_URL, params=params, timeout=15)
+            resp.raise_for_status()
+            data = resp.json()
+
+            cur = data.get("current", {})
+            t_val = cur.get("temperature_2m")
+            h_val = cur.get("relative_humidity_2m")
+
+            # current가 null일 경우 현재 시각(JST)의 hourly 데이터로 대체
+            if t_val is None or h_val is None:
+                jst = timezone(timedelta(hours=9))
+                now_hour = datetime.now(jst).strftime("%Y-%m-%dT%H:00")
+                hourly = data.get("hourly", {})
+                times = hourly.get("time", [])
+                if now_hour in times:
+                    idx = times.index(now_hour)
+                    t_val = hourly.get("temperature_2m", [None])[idx]
+                    h_val = hourly.get("relative_humidity_2m", [None])[idx]
+
+            if t_val is not None and h_val is not None:
+                return t_val, h_val
+        except Exception as e:
+            print(f"외기 기상 API 조회 재시도 ({attempt + 1}/3): {e}")
+            time.sleep(2)
+
+    print("외기 기상 API 최종 조회 실패 (빈칸으로 기록)")
+    return None, None
 
 def normalize_csv_schema(file_path):
     """기존 farm_data.csv의 컬럼 수를 13컬럼 표준 스키마로 깔끔하게 정렬"""
