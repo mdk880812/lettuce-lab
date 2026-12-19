@@ -1,111 +1,207 @@
 {
-  "generated_at_jst": "2026-12-18 23:31:16",
+  "generated_at_jst": "2026-12-19 23:31:17",
   "detection_methodology": "2-Stage Calibrated 3-Sigma SPC + Japanese Electricity Business Act Rule-based",
   "predictive_maintenance": {
     "status": "WARNING",
     "status_window_days": 3,
-    "recent_window_anomaly_count": 1,
+    "recent_window_anomaly_count": 17,
     "recent_window_anomalies": [
       {
         "ts": "2026-12-17 05:01:25",
         "method": "Rule(Law)",
         "metric": "voltage_v",
         "val": 0.0
+      },
+      {
+        "ts": "2026-12-19 07:00:57",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 08:00:59",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 09:00:57",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 10:01:01",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 11:00:59",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 12:00:59",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 13:00:56",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 14:01:00",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 15:00:57",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 16:00:56",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 17:01:09",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 18:00:57",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 19:00:56",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 20:01:19",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 21:01:13",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
+      },
+      {
+        "ts": "2026-12-19 22:01:01",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
       }
     ],
-    "total_on_hours": 387,
-    "led_remaining_life_pct": 98.71,
-    "relay_switching_cycles": 50,
+    "total_on_hours": 403,
+    "led_remaining_life_pct": 98.657,
+    "relay_switching_cycles": 52,
     "max_continuous_on_hours": 16,
     "calibrated_3sigma_baselines": {
       "power_w": {
-        "mean": 22.572,
-        "std": 0.716
+        "mean": 22.425,
+        "std": 0.9992
       },
       "current_a": {
-        "mean": 0.3263,
-        "std": 0.00142
+        "mean": 0.326,
+        "std": 0.00168
       },
       "power_factor": {
-        "mean": 0.6774,
-        "std": 0.01162
+        "mean": 0.6661,
+        "std": 0.03554
       },
       "voltage_v": {
-        "mean": 102.7,
-        "std": 0.691
+        "mean": 102.79,
+        "std": 0.745
       }
     },
     "legal_voltage_violations": 1,
     "historical_anomaly_count": 33,
     "historical_recent_anomalies": [
       {
-        "ts": "2026-12-03 14:01:18",
+        "ts": "2026-12-19 13:00:56",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 15:01:18",
+        "ts": "2026-12-19 14:01:00",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 16:01:20",
+        "ts": "2026-12-19 15:00:57",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 17:01:18",
+        "ts": "2026-12-19 16:00:56",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 18:01:32",
+        "ts": "2026-12-19 17:01:09",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 19:01:19",
+        "ts": "2026-12-19 18:00:57",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 20:01:24",
+        "ts": "2026-12-19 19:00:56",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 21:01:22",
+        "ts": "2026-12-19 20:01:19",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-03 22:01:21",
+        "ts": "2026-12-19 21:01:13",
         "method": "Calibrated-3Sigma",
         "metric": "power_w",
-        "val": 20.2
+        "val": 19.0
       },
       {
-        "ts": "2026-12-17 05:01:25",
-        "method": "Rule(Law)",
-        "metric": "voltage_v",
-        "val": 0.0
+        "ts": "2026-12-19 22:01:01",
+        "method": "Calibrated-3Sigma",
+        "metric": "power_w",
+        "val": 19.0
       }
     ]
   },
   "energy_efficiency": {
-    "total_energy_wh": 8654.3,
-    "total_energy_kwh": 8.6543,
-    "total_cost_jpy": 315.02,
-    "cost_per_plant_jpy": 105.01,
-    "latest_total_leaf_cm2": 314.603,
-    "cumulative_eue_wh_per_cm2": 27.509
+    "total_energy_wh": 8958.3,
+    "total_energy_kwh": 8.9583,
+    "total_cost_jpy": 326.08,
+    "cost_per_plant_jpy": 108.69,
+    "latest_total_leaf_cm2": 314.722,
+    "cumulative_eue_wh_per_cm2": 28.464
   }
 }
